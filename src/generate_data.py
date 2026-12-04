@@ -63,7 +63,7 @@ def sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 
-def generate_churn_dataset(n: int, seed: int = 42) -> pd.DataFrame:
+def generate_churn_dataset(n: int, seed: int = 45) -> pd.DataFrame:
     """
     Génère un dataset synthétique de churn client.
 

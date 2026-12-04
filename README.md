@@ -43,8 +43,8 @@ Le modèle est une régression logistique. Les colonnes numériques sont standar
 Python 3.9 ou une version compatible avec les dépendances du projet est nécessaire. Depuis la racine du dépôt, dans PowerShell :
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv venv_mlops
+.\venv_mlops\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install numpy pandas scikit-learn joblib fastapi "uvicorn[standard]" pydantic
 ```
