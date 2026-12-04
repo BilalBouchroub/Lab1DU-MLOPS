@@ -1,40 +1,35 @@
 stages:
-  generate_data:
-    cmd: python src/generate_data.py
-    deps:
-      - src/generate_data.py
-    outs:
-      - data/raw.csv
-
-  prepare_data:
-    cmd: python src/prepare_data.py
-    deps:
-      - src/prepare_data.py
-      - data/raw.csv
-    outs:
-      - data/processed.csv
-
   train:
-    cmd: python src/train.py --version v1 --seed 42
+    cmd: python src/train.py
     deps:
-      - src/train.py
-      - src/pipeline_utils.py
-      - data/processed.csv
+    - data/processed.csv
+    - src/pipeline_utils.py
+    - src/train.py
     outs:
-      - data/splits/train.csv
-      - data/splits/validation.csv
-      - data/splits/test.csv
-      - models/candidate.joblib
-      - registry/candidate.json
-      - registry/train_stats.json
-
+    - data/splits
+    - models/candidate.joblib
+    - registry/candidate.json
+    - registry/train_stats.json
   evaluate:
     cmd: python src/evaluate.py
     deps:
-      - src/evaluate.py
-      - src/pipeline_utils.py
-      - data/splits/test.csv
-      - models/candidate.joblib
-      - registry/candidate.json
-    metrics:
-      - reports/metrics.json
+    - data/splits/test.csv
+    - models/candidate.joblib
+    - registry/candidate.json
+    - src/evaluate.py
+    - src/pipeline_utils.py
+    outs:
+    - reports/metrics.json
+  generate:
+    cmd: python src/generate_data.py
+    deps:
+    - src/generate_data.py
+    outs:
+    - data/raw.csv
+  prepare:
+    cmd: python src/prepare_data.py
+    deps:
+    - data/raw.csv
+    - src/prepare_data.py
+    outs:
+    - data/processed.csv
