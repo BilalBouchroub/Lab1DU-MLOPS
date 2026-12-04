@@ -23,7 +23,7 @@ from typing import Any, Optional
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 
 # ---------------------------------------------------------------------------
 # Constantes de chemin
@@ -57,6 +57,20 @@ class PredictRequest(BaseModel):
     plan_type: str
     region: str
     request_id: Optional[str] = None
+
+    @validator("plan_type")
+    def validate_plan_type(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        if normalized not in {"basic", "premium"}:
+            raise ValueError("plan_type doit être 'basic' ou 'premium'.")
+        return normalized
+
+    @validator("region")
+    def validate_region(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if normalized not in {"NA", "EU", "AF", "AS"}:
+            raise ValueError("region doit être l'un de : NA, EU, AF, AS.")
+        return normalized
 
 
 # ---------------------------------------------------------------------------
@@ -159,8 +173,8 @@ def predict(req: PredictRequest) -> dict[str, Any]:
         "tenure_months": req.tenure_months,
         "num_complaints": req.num_complaints,
         "avg_session_minutes": req.avg_session_minutes,
-        "plan_type": req.plan_type.strip().lower(),
-        "region": req.region.strip().upper(),
+        "plan_type": req.plan_type,
+        "region": req.region,
     }
 
     request_id = req.request_id or str(uuid.uuid4())
