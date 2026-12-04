@@ -225,7 +225,7 @@ def main() -> None:
             f"Fichier brut introuvable : {RAW_PATH}. "
             "Exécutez d'abord le script de génération."
         )
-
+    print("[INFO] Préparation des données en cours")
 
     # Preserve the region code "NA".
     df_raw = pd.read_csv(
