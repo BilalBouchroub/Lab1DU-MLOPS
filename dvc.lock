@@ -1,0 +1,98 @@
+schema: '2.0'
+stages:
+  generate_data:
+    cmd: python src/generate_data.py
+    deps:
+    - path: src/generate_data.py
+      hash: md5
+      md5: 4b8125263042ceaebf3c265d677a4614
+      size: 5551
+    outs:
+    - path: data/raw.csv
+      hash: md5
+      md5: 7e72dd6dd1b8e9f60c239ca5079b4267
+      size: 27933
+  prepare_data:
+    cmd: python src/prepare_data.py
+    deps:
+    - path: data/raw.csv
+      hash: md5
+      md5: 7e72dd6dd1b8e9f60c239ca5079b4267
+      size: 27933
+    - path: src/prepare_data.py
+      hash: md5
+      md5: c1aaced7044adc1be34a648a5719f676
+      size: 6441
+    outs:
+    - path: data/processed.csv
+      hash: md5
+      md5: 7e72dd6dd1b8e9f60c239ca5079b4267
+      size: 27933
+  train:
+    cmd: python src/train.py --version v1 --seed 42
+    deps:
+    - path: data/processed.csv
+      hash: md5
+      md5: 7e72dd6dd1b8e9f60c239ca5079b4267
+      size: 27933
+    - path: src/pipeline_utils.py
+      hash: md5
+      md5: c3655a51ccf33650f252dc9a9a9a8c8a
+      size: 1166
+    - path: src/train.py
+      hash: md5
+      md5: 7cb32de887b0d00dd1479e42922705b4
+      size: 4932
+    outs:
+    - path: data/splits/test.csv
+      hash: md5
+      md5: d35cb01b43f671f1b809b89edaee03cd
+      size: 7038
+    - path: data/splits/train.csv
+      hash: md5
+      md5: 913ea212a9be143317e8bace2adaff47
+      size: 16774
+    - path: data/splits/validation.csv
+      hash: md5
+      md5: b64647dc2067f8245576df789911aa3d
+      size: 4267
+    - path: models/candidate.joblib
+      hash: md5
+      md5: bfb35de15c006f8a9042646aed71f33b
+      size: 3729
+    - path: registry/candidate.json
+      hash: md5
+      md5: c42fa07ab86a42583d03cf603fbb402a
+      size: 836
+    - path: registry/train_stats.json
+      hash: md5
+      md5: e4bc6517691c77ae072ab104245342aa
+      size: 378
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/splits/test.csv
+      hash: md5
+      md5: d35cb01b43f671f1b809b89edaee03cd
+      size: 7038
+    - path: models/candidate.joblib
+      hash: md5
+      md5: bfb35de15c006f8a9042646aed71f33b
+      size: 3729
+    - path: registry/candidate.json
+      hash: md5
+      md5: c42fa07ab86a42583d03cf603fbb402a
+      size: 836
+    - path: src/evaluate.py
+      hash: md5
+      md5: 9da5f6ecb8cfd60186f49c08aa8ed37e
+      size: 2652
+    - path: src/pipeline_utils.py
+      hash: md5
+      md5: c3655a51ccf33650f252dc9a9a9a8c8a
+      size: 1166
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 6fe56867aa41eb1162fd97f87eddd0ce
+      size: 653
