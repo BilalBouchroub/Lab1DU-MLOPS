@@ -46,7 +46,7 @@ Python 3.9 ou une version compatible avec les dépendances du projet est nécess
 python -m venv venv_mlops
 .\venv_mlops\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install numpy pandas scikit-learn joblib fastapi "uvicorn[standard]" pydantic
+python -m pip install dvc numpy pandas scikit-learn joblib fastapi "uvicorn[standard]" pydantic
 ```
 
 Le dépôt ne contient pas de fichier de dépendances (`requirements.txt`) pour le moment; les commandes ci-dessus installent les bibliothèques utilisées par les scripts.
@@ -66,6 +66,27 @@ python src/register.py
 Par défaut, `register.py` applique un seuil d’acceptation de F1 à `0.70` et exige aussi que le F1 dépasse la baseline. Si le candidat n’est pas accepté, le modèle actif est conservé.
 
 Pour entraîner une nouvelle version, répéter les étapes d’entraînement, d’évaluation et d’enregistrement avec un autre nom, par exemple `--version v2`.
+
+## Pipeline DVC
+
+Le fichier `dvc.yaml` décrit quatre étapes liées par leurs entrées et sorties :
+
+1. `generate` exécute `src/generate_data.py` et produit `data/raw.csv`. Le jeu synthétique est régénéré avec une graine fixe; aucun téléchargement de dataset ni stockage DVC distant n’est requis.
+2. `prepare` nettoie ce CSV et produit `data/processed.csv`.
+3. `train` crée les splits train/validation/test, le modèle candidat et ses métadonnées.
+4. `evaluate` évalue le candidat sur le test réservé et écrit `reports/metrics.json`, notamment la clé `f1` lue par le Quality Gate de GitHub Actions.
+
+Les scripts et le manifeste `dvc.yaml` sont versionnés dans Git. DVC utilise les dépendances déclarées dans le pipeline pour reconstruire les sorties; les données d’entrée de ce lab sont produites par l’étape `generate` sur le runner, donc aucun accès à un remote DVC n’est nécessaire.
+
+Après installation de DVC et des dépendances Python, valider le pipeline localement depuis la racine avant de pousser un changement destiné à GitHub Actions :
+
+```powershell
+dvc dag
+dvc repro
+python -c "import json; print('f1 =', json.load(open('reports/metrics.json', encoding='utf-8'))['f1'])"
+```
+
+Le workflow `.github/workflows/mlops-ci-cd.yml` répète `dvc repro` sur GitHub Actions puis vérifie le F1 de test. Le seuil est configuré par la variable de dépôt `F1_GATE_THRESHOLD`; à défaut, `0.70` est utilisé.
 
 ## Démarrer l’API
 
